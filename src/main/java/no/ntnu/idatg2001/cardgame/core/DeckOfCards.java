@@ -25,7 +25,6 @@ public class DeckOfCards {
     }
 
     //methods
-
     /**
      * Returns a random hand of cards.
      * Amount of cards returned are decided in param numberOfCards.
@@ -34,8 +33,11 @@ public class DeckOfCards {
      *                      numberOfCards must be non negative and less
      *                      than or equal to the deck size.
      * @return collection of random cards.
+     * @throws IllegalArgumentException
+     *         if numberOfCards is not 0<= numberOfCards <= 52.
      */
-    public Collection<PlayingCard> dealHand(int numberOfCards){
+    public Collection<PlayingCard> dealHand(int numberOfCards)
+            throws IllegalArgumentException{
         Random random = new Random();
         Collection<PlayingCard> randomHand = new ArrayList<>();
 
@@ -50,7 +52,6 @@ public class DeckOfCards {
             int randomIndex =  random.nextInt(cards.size());
             randomHand.add(cards.get(randomIndex));
             cards.remove(randomIndex);
-
         }
 
         return randomHand;
