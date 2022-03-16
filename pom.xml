@@ -126,7 +126,7 @@
                         <manifest>
                             <addClasspath>true</addClasspath>
                             <!-- add the full name to your class containing the main()-method -->
-                            <mainClass></mainClass>
+                            <mainClass>no.ntnu.idatg2001.cardgame.CardgameApplication</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
