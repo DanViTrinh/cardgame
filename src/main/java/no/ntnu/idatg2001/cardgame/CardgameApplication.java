@@ -12,13 +12,12 @@ public class CardgameApplication extends Application {
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(this.getClass().getResource("cardgame-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
-        stage.setTitle("Hello!");
+        stage.setTitle("Card game ");
         stage.setScene(scene);
         stage.show();
     }
 
     public static void main(String[] args) {
-        System.out.println("works");
         launch();
     }
 }
