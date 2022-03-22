@@ -5,6 +5,7 @@ import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -21,6 +22,9 @@ import java.util.ResourceBundle;
 public class CardgameController implements Initializable {
     private boolean dealHandClicked = false;
     private DeckOfCards deckOfCards;
+
+    @FXML
+    private Button dealHandButton;
 
 
 
@@ -50,17 +54,16 @@ public class CardgameController implements Initializable {
 
 
     public void dealHandAnimation(ActionEvent e){
-        if(!dealHandClicked){
-            int firstCardDuration = 300;
-            int delay = 20;
+        dealHandButton.setDisable(true);
+        int firstCardDuration = 300;
+        int delay = 100;
+        moveCard(back6,0,-340,firstCardDuration);
+        moveCard(back5,150,-340,firstCardDuration+delay);
+        moveCard(back4,150*2,-340,firstCardDuration+delay);
+        moveCard(back3,150*3,-340,firstCardDuration+delay);
+        moveCard(back2,150*4,-340,firstCardDuration+delay);
+        dealHandClicked = true;
 
-            moveCard(back6,0,-340,firstCardDuration);
-            moveCard(back5,150,-340,firstCardDuration+delay);
-            moveCard(back4,150*2,-340,firstCardDuration+delay);
-            moveCard(back3,150*3,-340,firstCardDuration+delay);
-            moveCard(back2,150*4,-340,firstCardDuration+delay);
-            dealHandClicked = true;
-        }
 
     }
 
