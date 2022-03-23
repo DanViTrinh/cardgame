@@ -7,6 +7,7 @@ import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.chart.Axis;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -24,7 +25,10 @@ import java.util.stream.Collectors;
 
 public class CardgameController implements Initializable {
     private DeckOfCards deckOfCards;
+    private RotateTransition rotate;
 
+    private TranslateTransition dealHandTranslate;
+    private TranslateTransition returnHandTranslate;
     @FXML
     private Button dealHandButton;
 
@@ -45,139 +49,156 @@ public class CardgameController implements Initializable {
     }
 
     public void checkHandEvent(ActionEvent e) throws FileNotFoundException{
+        checkHandButton.setDisable(true);
         setCardPlaces();
         rotateCards();
+        /*
+        rotate.setOnFinished((finish) -> {
+            dealHandButton.setDisable(false);
+        });
+*/
+
 
     }
 
-
-
-    public void dealHandAnimation(ActionEvent e){
+    public void dealHandEvent(ActionEvent e){
         dealHandButton.setDisable(true);
+        checkHandButton.setDisable(false);
+        if(dealHandTranslate != null){
+
+            returnDeckAnimation();
+
+
+            returnHandTranslate.setOnFinished((finish) -> {
+                dealHandAnimation();
+            });
+
+
+        } else {
+            System.out.println("hello ");
+            dealHandAnimation();
+        }
+
+        //dealHandAnimation();
+        checkHandButton.setDisable(false);
+    }
+
+    private void dealHandAnimation(){
         int firstCardDuration = 300;
         int delay = 100;
-        moveCard(back6,0,-340,firstCardDuration);
-        moveCard(back5,150,-340,firstCardDuration+delay);
-        moveCard(back4,150*2,-340,firstCardDuration+delay);
-        moveCard(back3,150*3,-340,firstCardDuration+delay);
-        moveCard(back2,150*4,-340,firstCardDuration+delay);
-        checkHandButton.setDisable(false);
+        dealHandTranslate = new TranslateTransition();
+        moveCard(back6,0,-340,firstCardDuration,dealHandTranslate);
+        moveCard(back5,150,-340,firstCardDuration+delay,dealHandTranslate);
+        moveCard(back4,150*2,-340,firstCardDuration+delay,dealHandTranslate);
+        moveCard(back3,150*3,-340,firstCardDuration+delay,dealHandTranslate);
+        moveCard(back2,150*4,-340,firstCardDuration+delay,dealHandTranslate);
+    }
+
+    private void returnDeckAnimation(){
+        reverseRotateAnimation();
+
+        int firstCardDuration = 200;
+        // tweak delay and delay scalar , firstCardDuration
+        int delay = 150;
+        rotate.setOnFinished((finish) -> {
+            moveCard(back6,0,340,firstCardDuration + delay,returnHandTranslate);
+            moveCard(back5,-150,340,firstCardDuration + 2*delay,returnHandTranslate);
+            moveCard(back4,-150*2,340,firstCardDuration + 3*delay,returnHandTranslate);
+            moveCard(back3,-150*3,340,firstCardDuration + 4*delay,returnHandTranslate);
+            moveCard(back2,-150*4,340,firstCardDuration +5*delay,returnHandTranslate);
+        });
 
 
     }
+
+    private void reverseRotateAnimation(){
+        rotateOneSetOfCardsReverse(card1Place,back6);
+        rotateOneSetOfCardsReverse(card2Place,back5);
+        rotateOneSetOfCardsReverse(card3Place,back4);
+        rotateOneSetOfCardsReverse(card4Place,back3);
+        rotateOneSetOfCardsReverse(card5Place,back2);
+
+    }
+
+    private void rotateOneSetOfCardsReverse
+            (ImageView frontCard, ImageView backCard){
+        int duration = 200;
+        rotateSingleCard(frontCard,duration,90);
+        rotate.play();
+
+        rotate.setOnFinished((halfRotation) -> {
+            frontCard.setVisible(false);
+            backCard.setVisible(true);
+            rotateSingleCard(backCard,duration,90);
+            rotate.play();
+        });
+
+
+
+    }
+    private void moveCard(ImageView card, int x,int y
+            ,int durationMillis,TranslateTransition transition){
+        transition = new TranslateTransition();
+        transition.setNode(card);
+        transition.setDuration(Duration.millis(durationMillis));
+        transition.setByX(x);
+        transition.setByY(y);
+        transition.play();
+
+
+    }
+
+
+
+
 
     //animations
+
+
     private void rotateCards(){
-        RotateTransition card1 = new RotateTransition();
-        RotateTransition card2 = new RotateTransition();
-        RotateTransition card3 = new RotateTransition();
-        RotateTransition card4 = new RotateTransition();
-        RotateTransition card5 = new RotateTransition();
-
-        RotateTransition back6 = new RotateTransition();
-        RotateTransition back5 = new RotateTransition();
-        RotateTransition back4 = new RotateTransition();
-        RotateTransition back3 = new RotateTransition();
-        RotateTransition back2 = new RotateTransition();
-
-
-        card1.setNode(card1Place);
-        card2.setNode(card2Place);
-        card3.setNode(card3Place);
-        card4.setNode(card4Place);
-        card5.setNode(card5Place);
-
-        back6.setNode(this.back6);
-        back6.setNode(this.back5);
-        back6.setNode(this.back4);
-        back6.setNode(this.back3);
-        back6.setNode(this.back2);
-
-
-        card1.setDuration(Duration.millis(1000));
-        card1.setByAngle(60);
-
-        card2.setDuration(Duration.millis(1000));
-        card2.setByAngle(60);
-
-
-        card1.play();
-        card2.playFromStart();
-
-        /*
-        cheesy idea but make card2 fade from 1 to 1 in the duration it takes for card1 animation to run
-         */
-
-
-
-
-
+        rotateOneSetOfCards(card1Place,back6);
+        rotateOneSetOfCards(card2Place,back5);
+        rotateOneSetOfCards(card3Place,back4);
+        rotateOneSetOfCards(card4Place,back3);
+        rotateOneSetOfCards(card5Place,back2);
     }
 
 
-    private void rotateCardsTrash(){
-        card1Place.setVisible(false);
-        //rotateOneCard(card1Place,1000,-90);
-        //rotateOneCard(back6,1000,90);
-        //card1Place.setVisible(true);
-        //rotateOneCard(card1Place,1000,90);
 
-
-        /*
-        rotateOneCard(back6,1000,90);
-
-
-
-        hideCard(card1Place,false);
-        rotateOneCard(card1Place,1000,90);
-
-
-         */
-    }
-
-    private void rotateOneCard(ImageView card, int durationMillis,int angle){
-        RotateTransition rotate  = new RotateTransition();
-
-
-        rotate.setNode(card);
-
-        rotate.setDuration(Duration.millis(durationMillis));
-
-        rotate.setByAngle(angle);
-
-        rotate.setAxis(Rotate.Y_AXIS);
+    private void rotateOneSetOfCards(ImageView frontCard, ImageView backCard){
+        int duration = 200;
+        frontCard.setVisible(false);
+        rotateSingleCard(frontCard,duration,-90);
         rotate.play();
+        rotateSingleCard(backCard,duration,90);
+        rotate.play();
+
+        rotate.setOnFinished((halfRotation) -> {
+            backCard.setVisible(false);
+            frontCard.setVisible(true);
+            rotateSingleCard(frontCard,duration,90);
+            rotate.play();
+            dealHandButton.setDisable(false);
+        });
+
     }
 
-    /**
-     * @deprecated use ImageView.setVisible instead
-     * @param card
-     * @param hideCard
-     */
-    private void hideCard(ImageView card,boolean hideCard){
-        FadeTransition fade = new FadeTransition();
-        fade.setNode(card);
-        //lowest number is 0.1
-        fade.setDuration(Duration.millis(2000));
-        if(hideCard){
-            fade.setFromValue(1);
-            fade.setToValue(0);
-        } else {
-            fade.setFromValue(0);
-            fade.setToValue(1);
-        }
-        fade.play();
+    private void rotateSingleCard(ImageView card,int durationMillis,int angle){
+        rotate = new RotateTransition();
+        rotate.setNode(card);
+        rotate.setDuration(Duration.millis(durationMillis));
+        rotate.setByAngle(angle);
+        rotate.setAxis(Rotate.Y_AXIS);
     }
 
 
-    private void moveCard(ImageView card, int x,int y,int durationMillis){
-        TranslateTransition translate = new TranslateTransition();
-        translate.setNode(card);
-        translate.setDuration(Duration.millis(durationMillis));
-        translate.setByX(x);
-        translate.setByY(y);
-        translate.play();
-    }
+
+
+
+
+
+
+
 
     private void setCardPlaces() throws FileNotFoundException{
         deckOfCards = new DeckOfCards();
@@ -225,6 +246,8 @@ public class CardgameController implements Initializable {
             throw new FileNotFoundException("The image was not found");
         }
     }
+
+
 
 
 

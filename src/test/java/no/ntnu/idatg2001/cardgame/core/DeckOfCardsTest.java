@@ -67,7 +67,7 @@ class DeckOfCardsTest {
         }
 
         //remove "//" to see the sorted hand
-        sortedHand.forEach(card -> System.out.println(card.getAsString()));
+        //sortedHand.forEach(card -> System.out.println(card.getAsString()));
 
     }
 

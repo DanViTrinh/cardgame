@@ -55,7 +55,7 @@
             </ImageView>
          </children>
       </Pane>
-      <Button fx:id="dealHandButton" layoutX="38.0" layoutY="614.0" mnemonicParsing="false" onAction="#dealHandAnimation" prefHeight="94.0" prefWidth="105.0" text="Deal hand" />
-      <Button fx:id="checkHandButton" layoutX="184.0" layoutY="614.0" mnemonicParsing="false" onAction="#checkHandEvent" prefHeight="94.0" prefWidth="158.0" text="Check hand" />
+      <Button fx:id="dealHandButton" layoutX="38.0" layoutY="614.0" mnemonicParsing="false" onAction="#dealHandEvent" prefHeight="94.0" prefWidth="105.0" text="Deal hand" />
+      <Button fx:id="checkHandButton" disable="true" layoutX="184.0" layoutY="614.0" mnemonicParsing="false" onAction="#checkHandEvent" prefHeight="94.0" prefWidth="158.0" text="Check hand" />
    </children>
 </AnchorPane>
