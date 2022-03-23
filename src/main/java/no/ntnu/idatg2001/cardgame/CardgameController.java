@@ -1,15 +1,13 @@
 package no.ntnu.idatg2001.cardgame;
 
 
-import javafx.animation.FadeTransition;
 import javafx.animation.RotateTransition;
+import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.chart.Axis;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.transform.Rotate;
@@ -18,7 +16,6 @@ import no.ntnu.idatg2001.cardgame.core.DeckOfCards;
 import no.ntnu.idatg2001.cardgame.core.PlayingCard;
 
 import java.io.FileNotFoundException;
-import java.io.InputStream;
 import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -26,10 +23,9 @@ import java.util.stream.Collectors;
 public class CardgameController implements Initializable {
     private DeckOfCards deckOfCards;
     private RotateTransition rotate;
-
-    private TranslateTransition dealHandTranslate;
-    private TranslateTransition returnHandTranslate;
-    private boolean animationFinished = false;
+    private boolean animationFinished;
+    // new
+    private boolean firstRound = true;
 
     @FXML
     private Button dealHandButton;
@@ -50,121 +46,135 @@ public class CardgameController implements Initializable {
 
     }
 
-    public void checkHandEvent(ActionEvent e) throws FileNotFoundException{
-        checkHandButton.setDisable(true);
-        setCardPlaces();
-        rotateCards();
-        /*
-        rotate.setOnFinished((finish) -> {
-            dealHandButton.setDisable(false);
-        });
-*/
-
-
-    }
 
     public void dealHandEvent(ActionEvent e){
         dealHandButton.setDisable(true);
-        checkHandButton.setDisable(false);
-        if(returnHandTranslate != null){
 
-            returnDeckAnimation();
-
-
-            if(animationFinished){
-                dealHandAnimation();
-            }
-            /*
-            System.out.println("goodBye");
-            returnHandTranslate.setOnFinished((finish) -> {
-                System.out.println("lksadjflkjdsf");
-                dealHandAnimation();
-            });
-
-             */
-
-
-        } else {
-            System.out.println("hello ");
-            dealHandAnimation();
-        }
-
-        //dealHandAnimation();
-        checkHandButton.setDisable(false);
-    }
-
-    private void dealHandAnimation(){
         int firstCardDuration = 300;
         int delay = 100;
-        dealHandTranslate = new TranslateTransition();
-        moveCard(back6,0,-340,firstCardDuration);
-        moveCard(back5,150,-340,firstCardDuration+delay);
-        moveCard(back4,150*2,-340,firstCardDuration+delay);
-        moveCard(back3,150*3,-340,firstCardDuration+delay);
-        moveCard(back2,150*4,-340,firstCardDuration+delay);
+        oneCardAnimation(card1Place,back6,0,-340,500,firstCardDuration);
+        oneCardAnimation(card2Place,back5,150,-340,500,firstCardDuration+delay);
+        oneCardAnimation(card3Place,back4,2*150,-340,500,firstCardDuration +2*delay);
+        oneCardAnimation(card4Place,back3,3*150,-340,500,firstCardDuration + 3*delay);
+        oneCardAnimation(card5Place,back2,4*150,-340,500,firstCardDuration + 4*delay);
+
+
+
     }
 
-    private void returnDeckAnimation(){
-        reverseRotateAnimation();
 
-        int firstCardDuration = 200;
-        // tweak delay and delay scalar , firstCardDuration
-        int delay = 150;
-        rotate.setOnFinished((finish) -> {
-            moveCard(back6,0,340,firstCardDuration + delay);
-            moveCard(back5,-150,340,firstCardDuration + 2*delay);
-            moveCard(back4,-150*2,340,firstCardDuration + 3*delay);
-            moveCard(back3,-150*3,340,firstCardDuration + 4*delay);
-            moveCard(back2,-150*4,340,firstCardDuration +5*delay);
+
+    private void oneCardAnimation(ImageView frontCard, ImageView backCard
+            , int x, int y, int durationIn, int durationOut){
+
+        int rotateDuration = 200;
+        // rotates front to hide card
+        RotateTransition rotateFrontCard = new RotateTransition();
+        rotateFrontCard.setNode(frontCard);
+        rotateFrontCard.setDuration(Duration.millis(rotateDuration));
+        rotateFrontCard.setAxis(Rotate.Y_AXIS);
+        rotateFrontCard.setByAngle(-90);
+
+        // rotates back to hide card
+        RotateTransition rotateBackCard = new RotateTransition();
+        rotateBackCard.setNode(backCard);
+        rotateBackCard.setDuration(Duration.millis(rotateDuration));
+        rotateBackCard.setAxis(Rotate.Y_AXIS);
+        rotateBackCard.setByAngle(-90);
+
+        // Gets card back
+        TranslateTransition translate = new TranslateTransition();
+        translate.setNode(backCard);
+        translate.setDuration(Duration.millis(durationIn));
+        translate.setByX(-x);
+        translate.setByY(-y);
+
+        // gets card out
+        TranslateTransition dealOutTranslate = new TranslateTransition();
+        dealOutTranslate.setNode(backCard);
+        dealOutTranslate.setDuration(Duration.millis(durationOut));
+        dealOutTranslate.setByX(x);
+        dealOutTranslate.setByY(y);
+
+        //sequenced animation
+        SequentialTransition seqTransition;
+        if(!firstRound){
+            seqTransition =
+                    new SequentialTransition(rotateFrontCard,rotateBackCard,translate,
+                            dealOutTranslate);
+
+        } else {
+            seqTransition = new SequentialTransition(dealOutTranslate);
+
+        }
+        seqTransition.play();
+        seqTransition.setOnFinished((finish) -> {
+            checkHandButton.setDisable(false);
         });
-
-        animationFinished = true;
     }
 
-    private void reverseRotateAnimation(){
-        rotateOneSetOfCardsReverse(card1Place,back6);
-        rotateOneSetOfCardsReverse(card2Place,back5);
-        rotateOneSetOfCardsReverse(card3Place,back4);
-        rotateOneSetOfCardsReverse(card4Place,back3);
-        rotateOneSetOfCardsReverse(card5Place,back2);
+    //check hand Event
+    public void checkHandEvent(ActionEvent e) throws FileNotFoundException{
+        checkHandButton.setDisable(true);
+        setCardPlaces();
+        checkOneCardAnimation(card1Place,back6);
+        checkOneCardAnimation(card2Place,back5);
+        checkOneCardAnimation(card3Place,back4);
+        checkOneCardAnimation(card4Place,back3);
+        checkOneCardAnimation(card5Place,back2);
 
+        firstRound = false;
     }
 
-    private void rotateOneSetOfCardsReverse
-            (ImageView frontCard, ImageView backCard){
+    private void checkOneCardAnimation(ImageView frontCard,ImageView backCard){
         int duration = 200;
-        rotateSingleCard(frontCard,duration,90);
-        rotate.play();
+        // rotate front card from 0
+        RotateTransition rotateFrontCardFrom0 = new RotateTransition();
+        rotateFrontCardFrom0.setNode(frontCard);
+        rotateFrontCardFrom0.setDuration(Duration.millis(duration));
+        rotateFrontCardFrom0.setAxis(Rotate.Y_AXIS);
+        rotateFrontCardFrom0.setByAngle(-90);
 
-        rotate.setOnFinished((halfRotation) -> {
-            frontCard.setVisible(false);
-            backCard.setVisible(true);
-            rotateSingleCard(backCard,duration,90);
-            rotate.play();
+        //rotate front card from -90
+        RotateTransition rotateFrontCardFrom90 = new RotateTransition();
+        rotateFrontCardFrom90.setNode(frontCard);
+        rotateFrontCardFrom90.setDuration(Duration.millis(duration));
+        rotateFrontCardFrom90.setAxis(Rotate.Y_AXIS);
+        rotateFrontCardFrom90.setByAngle(90);
+
+        //Rotate back card
+        RotateTransition rotateBackCard = new RotateTransition();
+        rotateBackCard.setNode(backCard);
+        rotateBackCard.setDuration(Duration.millis(duration));
+        rotateBackCard.setAxis(Rotate.Y_AXIS);
+        rotateBackCard.setByAngle(90);
+
+        //sequence
+        SequentialTransition seqTransition;
+        if(firstRound){
+            seqTransition =
+                    new SequentialTransition(rotateFrontCardFrom0
+                            ,rotateBackCard,rotateFrontCardFrom90);
+        } else {
+            seqTransition = new SequentialTransition(rotateBackCard,rotateFrontCardFrom90);
+        }
+        seqTransition.play();
+
+        seqTransition.setOnFinished((finish) -> {
+            dealHandButton.setDisable(false);
         });
-
-
-
-    }
-    private void moveCard(ImageView card, int x,int y
-            ,int durationMillis){
-        returnHandTranslate= new TranslateTransition();
-        returnHandTranslate.setNode(card);
-        returnHandTranslate.setDuration(Duration.millis(durationMillis));
-        returnHandTranslate.setByX(x);
-        returnHandTranslate.setByY(y);
-        returnHandTranslate.play();
-
-
     }
 
+    private void setCardPlaces() throws FileNotFoundException{
+        deckOfCards = new DeckOfCards();
+        List<PlayingCard> cards = deckOfCards.dealHand(5).stream().collect(Collectors.toList());
 
-
-
-
-    //animations
-
-
+        card1Place.setImage(getImageFromCard(cards.get(0)));
+        card2Place.setImage(getImageFromCard(cards.get(1)));
+        card3Place.setImage(getImageFromCard(cards.get(2)));
+        card4Place.setImage(getImageFromCard(cards.get(3)));
+        card5Place.setImage(getImageFromCard(cards.get(4)));
+    }
     private void rotateCards(){
         rotateOneSetOfCards(card1Place,back6);
         rotateOneSetOfCards(card2Place,back5);
@@ -184,7 +194,7 @@ public class CardgameController implements Initializable {
         rotate.play();
 
         rotate.setOnFinished((halfRotation) -> {
-            backCard.setVisible(false);
+
             frontCard.setVisible(true);
             rotateSingleCard(frontCard,duration,90);
             rotate.play();
@@ -193,33 +203,7 @@ public class CardgameController implements Initializable {
 
     }
 
-    private void rotateSingleCard(ImageView card,int durationMillis,int angle){
-        rotate = new RotateTransition();
-        rotate.setNode(card);
-        rotate.setDuration(Duration.millis(durationMillis));
-        rotate.setByAngle(angle);
-        rotate.setAxis(Rotate.Y_AXIS);
-    }
-
-
-
-
-
-
-
-
-
-
-    private void setCardPlaces() throws FileNotFoundException{
-        deckOfCards = new DeckOfCards();
-        List<PlayingCard> cards = deckOfCards.dealHand(5).stream().collect(Collectors.toList());
-
-        card1Place.setImage(getImageFromCard(cards.get(0)));
-        card2Place.setImage(getImageFromCard(cards.get(1)));
-        card3Place.setImage(getImageFromCard(cards.get(2)));
-        card4Place.setImage(getImageFromCard(cards.get(3)));
-        card5Place.setImage(getImageFromCard(cards.get(4)));
-    }
+    // general
 
     private Image getImageFromCard(PlayingCard card) throws FileNotFoundException {
         Image imageFound;
@@ -256,6 +240,48 @@ public class CardgameController implements Initializable {
             throw new FileNotFoundException("The image was not found");
         }
     }
+
+
+
+    // trash
+
+
+
+    private void rotateOneSetOfCardsReverse
+            (ImageView frontCard, ImageView backCard){
+        int duration = 200;
+        rotateSingleCard(frontCard,duration,90);
+        rotate.play();
+
+        rotate.setOnFinished((halfRotation) -> {
+            frontCard.setVisible(false);
+            backCard.setVisible(true);
+            rotateSingleCard(backCard,duration,90);
+            rotate.play();
+        });
+    }
+
+
+    //animations
+
+
+
+    private void rotateSingleCard(ImageView card,int durationMillis,int angle){
+        rotate = new RotateTransition();
+        rotate.setNode(card);
+        rotate.setDuration(Duration.millis(durationMillis));
+        rotate.setByAngle(angle);
+        rotate.setAxis(Rotate.Y_AXIS);
+    }
+
+
+
+
+
+
+
+
+
 
 
 
