@@ -1,6 +1,7 @@
 package no.ntnu.idatg2001.cardgame;
 
 
+import javafx.animation.PauseTransition;
 import javafx.animation.RotateTransition;
 import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
@@ -52,17 +53,15 @@ public class CardgameController implements Initializable {
 
         int firstCardDuration = 300;
         int delay = 100;
-        oneCardAnimation(card1Place,back6,0,-340,500,firstCardDuration);
-        oneCardAnimation(card2Place,back5,150,-340,500,firstCardDuration+delay);
-        oneCardAnimation(card3Place,back4,2*150,-340,500,firstCardDuration +2*delay);
-        oneCardAnimation(card4Place,back3,3*150,-340,500,firstCardDuration + 3*delay);
-        oneCardAnimation(card5Place,back2,4*150,-340,500,firstCardDuration + 4*delay);
+        oneCardAnimation(card1Place,back6,0,-340,300,firstCardDuration);
+        oneCardAnimation(card2Place,back5,150,-340,300+delay*2,firstCardDuration+delay);
+        oneCardAnimation(card3Place,back4,2*150,-340,300+delay*3,firstCardDuration +2*delay);
+        oneCardAnimation(card4Place,back3,3*150,-340,300+delay*4,firstCardDuration + 3*delay);
+        oneCardAnimation(card5Place,back2,4*150,-340,300+delay*5,firstCardDuration + 4*delay);
 
 
 
     }
-
-
 
     private void oneCardAnimation(ImageView frontCard, ImageView backCard
             , int x, int y, int durationIn, int durationOut){
@@ -96,11 +95,17 @@ public class CardgameController implements Initializable {
         dealOutTranslate.setByX(x);
         dealOutTranslate.setByY(y);
 
+        //Pause transition
+        PauseTransition pauseTransition = new PauseTransition();
+        pauseTransition.setDuration(Duration.millis(600));
+
+
         //sequenced animation
         SequentialTransition seqTransition;
         if(!firstRound){
             seqTransition =
                     new SequentialTransition(rotateFrontCard,rotateBackCard,translate,
+                            pauseTransition,
                             dealOutTranslate);
 
         } else {
@@ -175,33 +180,6 @@ public class CardgameController implements Initializable {
         card4Place.setImage(getImageFromCard(cards.get(3)));
         card5Place.setImage(getImageFromCard(cards.get(4)));
     }
-    private void rotateCards(){
-        rotateOneSetOfCards(card1Place,back6);
-        rotateOneSetOfCards(card2Place,back5);
-        rotateOneSetOfCards(card3Place,back4);
-        rotateOneSetOfCards(card4Place,back3);
-        rotateOneSetOfCards(card5Place,back2);
-    }
-
-
-
-    private void rotateOneSetOfCards(ImageView frontCard, ImageView backCard){
-        int duration = 200;
-        frontCard.setVisible(false);
-        rotateSingleCard(frontCard,duration,-90);
-        rotate.play();
-        rotateSingleCard(backCard,duration,90);
-        rotate.play();
-
-        rotate.setOnFinished((halfRotation) -> {
-
-            frontCard.setVisible(true);
-            rotateSingleCard(frontCard,duration,90);
-            rotate.play();
-            dealHandButton.setDisable(false);
-        });
-
-    }
 
     // general
 
@@ -240,51 +218,5 @@ public class CardgameController implements Initializable {
             throw new FileNotFoundException("The image was not found");
         }
     }
-
-
-
-    // trash
-
-
-
-    private void rotateOneSetOfCardsReverse
-            (ImageView frontCard, ImageView backCard){
-        int duration = 200;
-        rotateSingleCard(frontCard,duration,90);
-        rotate.play();
-
-        rotate.setOnFinished((halfRotation) -> {
-            frontCard.setVisible(false);
-            backCard.setVisible(true);
-            rotateSingleCard(backCard,duration,90);
-            rotate.play();
-        });
-    }
-
-
-    //animations
-
-
-
-    private void rotateSingleCard(ImageView card,int durationMillis,int angle){
-        rotate = new RotateTransition();
-        rotate.setNode(card);
-        rotate.setDuration(Duration.millis(durationMillis));
-        rotate.setByAngle(angle);
-        rotate.setAxis(Rotate.Y_AXIS);
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
