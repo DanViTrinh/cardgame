@@ -29,6 +29,8 @@ public class CardgameController implements Initializable {
 
     private TranslateTransition dealHandTranslate;
     private TranslateTransition returnHandTranslate;
+    private boolean animationFinished = false;
+
     @FXML
     private Button dealHandButton;
 
@@ -64,14 +66,22 @@ public class CardgameController implements Initializable {
     public void dealHandEvent(ActionEvent e){
         dealHandButton.setDisable(true);
         checkHandButton.setDisable(false);
-        if(dealHandTranslate != null){
+        if(returnHandTranslate != null){
 
             returnDeckAnimation();
 
 
+            if(animationFinished){
+                dealHandAnimation();
+            }
+            /*
+            System.out.println("goodBye");
             returnHandTranslate.setOnFinished((finish) -> {
+                System.out.println("lksadjflkjdsf");
                 dealHandAnimation();
             });
+
+             */
 
 
         } else {
@@ -87,11 +97,11 @@ public class CardgameController implements Initializable {
         int firstCardDuration = 300;
         int delay = 100;
         dealHandTranslate = new TranslateTransition();
-        moveCard(back6,0,-340,firstCardDuration,dealHandTranslate);
-        moveCard(back5,150,-340,firstCardDuration+delay,dealHandTranslate);
-        moveCard(back4,150*2,-340,firstCardDuration+delay,dealHandTranslate);
-        moveCard(back3,150*3,-340,firstCardDuration+delay,dealHandTranslate);
-        moveCard(back2,150*4,-340,firstCardDuration+delay,dealHandTranslate);
+        moveCard(back6,0,-340,firstCardDuration);
+        moveCard(back5,150,-340,firstCardDuration+delay);
+        moveCard(back4,150*2,-340,firstCardDuration+delay);
+        moveCard(back3,150*3,-340,firstCardDuration+delay);
+        moveCard(back2,150*4,-340,firstCardDuration+delay);
     }
 
     private void returnDeckAnimation(){
@@ -101,14 +111,14 @@ public class CardgameController implements Initializable {
         // tweak delay and delay scalar , firstCardDuration
         int delay = 150;
         rotate.setOnFinished((finish) -> {
-            moveCard(back6,0,340,firstCardDuration + delay,returnHandTranslate);
-            moveCard(back5,-150,340,firstCardDuration + 2*delay,returnHandTranslate);
-            moveCard(back4,-150*2,340,firstCardDuration + 3*delay,returnHandTranslate);
-            moveCard(back3,-150*3,340,firstCardDuration + 4*delay,returnHandTranslate);
-            moveCard(back2,-150*4,340,firstCardDuration +5*delay,returnHandTranslate);
+            moveCard(back6,0,340,firstCardDuration + delay);
+            moveCard(back5,-150,340,firstCardDuration + 2*delay);
+            moveCard(back4,-150*2,340,firstCardDuration + 3*delay);
+            moveCard(back3,-150*3,340,firstCardDuration + 4*delay);
+            moveCard(back2,-150*4,340,firstCardDuration +5*delay);
         });
 
-
+        animationFinished = true;
     }
 
     private void reverseRotateAnimation(){
@@ -137,13 +147,13 @@ public class CardgameController implements Initializable {
 
     }
     private void moveCard(ImageView card, int x,int y
-            ,int durationMillis,TranslateTransition transition){
-        transition = new TranslateTransition();
-        transition.setNode(card);
-        transition.setDuration(Duration.millis(durationMillis));
-        transition.setByX(x);
-        transition.setByY(y);
-        transition.play();
+            ,int durationMillis){
+        returnHandTranslate= new TranslateTransition();
+        returnHandTranslate.setNode(card);
+        returnHandTranslate.setDuration(Duration.millis(durationMillis));
+        returnHandTranslate.setByX(x);
+        returnHandTranslate.setByY(y);
+        returnHandTranslate.play();
 
 
     }
