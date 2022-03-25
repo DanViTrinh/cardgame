@@ -9,20 +9,22 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
-import no.ntnu.idatg2001.cardgame.core.DeckOfCards;
+
+import no.ntnu.idatg2001.cardgame.core.HandOfCards;
 import no.ntnu.idatg2001.cardgame.core.PlayingCard;
 
 import java.io.FileNotFoundException;
 import java.net.URL;
 import java.util.*;
 
-public class CardgameController implements Initializable {
-    private DeckOfCards deckOfCards;
-    private boolean firstRound = true;
+public class CardgameController {
+
+    private HandOfCards handOfCards;
 
     @FXML
     private Button dealHandButton;
@@ -30,18 +32,25 @@ public class CardgameController implements Initializable {
     @FXML
     private Button checkHandButton;
 
+    // Image views
     @FXML
     private ImageView back2,back3,back4,back5,back6;
 
     @FXML
     private ImageView card1Place,card2Place,card3Place,card4Place,card5Place;
 
+    // Text fields
+    @FXML
+    private TextField sumOfFacesField;
 
-    @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
+    @FXML
+    private TextField flushField;
 
+    @FXML
+    private TextField queenOfSpadesField;
 
-    }
+    @FXML
+    private TextField cardsOfHeartsField;
 
 // deal hand event
     public void dealHandEvent(ActionEvent e){
@@ -95,7 +104,7 @@ public class CardgameController implements Initializable {
 
         //sequenced animation
         SequentialTransition seqTransition;
-        if(!firstRound){
+        if(handOfCards != null){
             seqTransition =
                     new SequentialTransition(rotateFrontCard,rotateBackCard,translate,
                             pauseTransition,
@@ -122,7 +131,7 @@ public class CardgameController implements Initializable {
         checkOneCardAnimation(card3Place,back4);
         checkOneCardAnimation(card4Place,back3);
         checkOneCardAnimation(card5Place,back2);
-        firstRound = false;
+
     }
 
     private void checkOneCardAnimation(ImageView frontCard,ImageView backCard){
@@ -150,7 +159,7 @@ public class CardgameController implements Initializable {
 
         //sequence
         SequentialTransition seqTransition;
-        if(firstRound){
+        if(sumOfFacesField.getText().length() == 0){
             seqTransition =
                     new SequentialTransition(rotateFrontCardFrom0
                             ,rotateBackCard,rotateFrontCardFrom90);
@@ -159,12 +168,18 @@ public class CardgameController implements Initializable {
         }
         seqTransition.play();
 
-        seqTransition.setOnFinished(finish -> dealHandButton.setDisable(false));
+        seqTransition.setOnFinished(finish -> {
+            dealHandButton.setDisable(false);
+            setSumOfFacesField();
+            setFlushField();
+            setQueenOfSpadesField();
+            setCardsOfHeartsField();
+        });
     }
 
     private void setCardPlaces() throws FileNotFoundException{
-        deckOfCards = new DeckOfCards();
-        List<PlayingCard> cards = new ArrayList<>(deckOfCards.dealHand(5));
+        handOfCards = new HandOfCards(5);
+        List<PlayingCard> cards = new ArrayList<>(handOfCards.getCards());
 
         card1Place.setImage(getImageFromCard(cards.get(0)));
         card2Place.setImage(getImageFromCard(cards.get(1)));
@@ -172,6 +187,33 @@ public class CardgameController implements Initializable {
         card4Place.setImage(getImageFromCard(cards.get(3)));
         card5Place.setImage(getImageFromCard(cards.get(4)));
     }
+
+    // setting text fields
+    private void setSumOfFacesField(){
+        int sumOfFaces = handOfCards.getSumOfFaces();
+        sumOfFacesField.setText(String.valueOf(sumOfFaces));
+    }
+
+    private void setFlushField(){
+        boolean flush = handOfCards.checkFor5cardFlush();
+        String text = flush ? "yes":"no";
+        flushField.setText(text);
+    }
+
+    private void setQueenOfSpadesField(){
+        boolean queenOfSpades = handOfCards.checkQueenOfSpades();
+        String text = queenOfSpades ? "yes":"no";
+        queenOfSpadesField.setText(text);
+    }
+
+    private void setCardsOfHeartsField(){
+        List<PlayingCard> heartsFound = handOfCards.getAllHearts();
+        StringBuilder text = new StringBuilder();
+        heartsFound.forEach(h -> text.append(h.getAsString() +" "));
+        cardsOfHeartsField.setText(text.toString());
+    }
+
+
 
     // general
 
@@ -210,5 +252,6 @@ public class CardgameController implements Initializable {
             throw new FileNotFoundException("The image was not found");
         }
     }
+
 
 }

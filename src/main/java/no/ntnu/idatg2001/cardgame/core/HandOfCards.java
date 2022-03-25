@@ -2,6 +2,7 @@ package no.ntnu.idatg2001.cardgame.core;
 
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -26,6 +27,11 @@ public class HandOfCards {
         deckOfCards = new DeckOfCards();
         cards = deckOfCards.dealHand(numberOfCards);
 
+    }
+
+    // getters
+    public Collection<PlayingCard> getCards(){
+        return cards;
     }
 
     // methods
@@ -55,8 +61,39 @@ public class HandOfCards {
         return bestResult.get() >= 5;
     }
 
+    /**
+     * Calculates and returns the total score of all the faces
+     * in the hand.
+     * @return sum of all faces in hand.
+     */
+    public int getSumOfFaces(){
+        return Math.toIntExact(
+                cards.stream().map(PlayingCard::getFace)
+                        .reduce(0,(face1,face2) -> face1 + face2));
+    }
 
+    // https://stackoverflow.com/questions/21522341/collection-to-stream-to-a-new-collection
+    /**
+     * Gets all hearts in the hand in a list and returns the list.
+     * @return list of all hearts in the hand.
+     */
+    public List<PlayingCard> getAllHearts(){
+        return cards.stream()
+                .filter(p -> p.getSuit() == 'H')
+                .toList();
+    }
 
-
+    /**
+     * Checks for a queen of spades in the hand.
+     * If queen of spades is found true is returned.
+     * Otherwise, false.
+     * @return whether queen of spades is in the deck.
+     */
+    public boolean checkQueenOfSpades(){
+        return cards.stream()
+                .filter(c -> c.getSuit() == 'S')
+                .filter(ca -> ca.getFace() == 12)
+                .count() == 1;
+    }
 
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Cursor?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
@@ -11,10 +12,17 @@
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="741.0" prefWidth="850.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="no.ntnu.idatg2001.cardgame.CardgameController">
    <children>
-      <Text layoutX="496.0" layoutY="666.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Sum of the faces " />
-      <TextField fx:id="sumOfFacesField" editable="false" layoutX="605.0" layoutY="648.0" prefHeight="26.0" prefWidth="36.0" />
-      <TextField fx:id="flushField" editable="false" layoutX="765.0" layoutY="648.0" prefHeight="26.0" prefWidth="36.0" />
-      <Text layoutX="690.0" layoutY="666.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Flush" wrappingWidth="57.7418212890625" />
+      <Text layoutX="587.0" layoutY="696.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Cards of hearts" />
+      <TextField fx:id="cardsOfHeartsField" editable="false" layoutX="678.0" layoutY="678.0" prefHeight="26.0" prefWidth="142.0" />
+      <Text layoutX="401.0" layoutY="696.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Queen of spades?" />
+      <TextField fx:id="queenOfSpadesField" editable="false" layoutX="515.0" layoutY="678.0" prefHeight="26.0" prefWidth="36.0" />
+      <Text layoutX="401.0" layoutY="641.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Sum of the faces " />
+      <TextField fx:id="sumOfFacesField" editable="false" layoutX="515.0" layoutY="626.0" prefHeight="26.0" prefWidth="36.0">
+         <cursor>
+            <Cursor fx:constant="DEFAULT" />
+         </cursor></TextField>
+      <Text layoutX="587.0" layoutY="642.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Flush" wrappingWidth="57.7418212890625" />
+      <TextField fx:id="flushField" editable="false" layoutX="678.0" layoutY="626.0" prefHeight="26.0" prefWidth="36.0" />
       <Pane layoutX="30.0" layoutY="19.0" prefHeight="566.0" prefWidth="792.0">
          <children>
             <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#156111" height="566.0" stroke="BLACK" strokeType="INSIDE" width="792.0" />
@@ -55,7 +63,7 @@
             </ImageView>
          </children>
       </Pane>
-      <Button fx:id="dealHandButton" layoutX="38.0" layoutY="614.0" mnemonicParsing="false" onAction="#dealHandEvent" prefHeight="94.0" prefWidth="105.0" text="Deal hand" />
+      <Button fx:id="dealHandButton" layoutX="30.0" layoutY="614.0" mnemonicParsing="false" onAction="#dealHandEvent" prefHeight="94.0" prefWidth="105.0" text="Deal hand" />
       <Button fx:id="checkHandButton" disable="true" layoutX="184.0" layoutY="614.0" mnemonicParsing="false" onAction="#checkHandEvent" prefHeight="94.0" prefWidth="158.0" text="Check hand" />
    </children>
 </AnchorPane>
