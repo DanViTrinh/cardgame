@@ -7,7 +7,6 @@ import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -19,7 +18,7 @@ import no.ntnu.idatg2001.cardgame.core.HandOfCards;
 import no.ntnu.idatg2001.cardgame.core.PlayingCard;
 
 import java.io.FileNotFoundException;
-import java.net.URL;
+
 import java.util.*;
 
 public class CardgameController {
