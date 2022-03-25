@@ -11,12 +11,14 @@ import java.util.*;
 public class DeckOfCards {
     private final char[] suit = {'S','H','D','C'};
     private List<PlayingCard> cards;
+    Random random;
 
     /**
      * Creates an instance of DeckOfCards with 52 playing cars.
      */
     public DeckOfCards(){
         cards = new ArrayList<>();
+        random = new Random();
         for(int i = 0; i < suit.length; i++){
             for(int j = 1; j < 14;j++){
                 cards.add(new PlayingCard(suit[i],j));
@@ -38,7 +40,7 @@ public class DeckOfCards {
      */
     public Collection<PlayingCard> dealHand(int numberOfCards)
             throws IllegalArgumentException{
-        Random random = new Random();
+
         Collection<PlayingCard> randomHand = new ArrayList<>();
 
         if(numberOfCards > cards.size()){

@@ -19,13 +19,9 @@ import no.ntnu.idatg2001.cardgame.core.PlayingCard;
 import java.io.FileNotFoundException;
 import java.net.URL;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class CardgameController implements Initializable {
     private DeckOfCards deckOfCards;
-    private RotateTransition rotate;
-    private boolean animationFinished;
-    // new
     private boolean firstRound = true;
 
     @FXML
@@ -47,7 +43,7 @@ public class CardgameController implements Initializable {
 
     }
 
-
+// deal hand event
     public void dealHandEvent(ActionEvent e){
         dealHandButton.setDisable(true);
 
@@ -58,8 +54,6 @@ public class CardgameController implements Initializable {
         oneCardAnimation(card3Place,back4,2*150,-340,300+delay*3,firstCardDuration +2*delay);
         oneCardAnimation(card4Place,back3,3*150,-340,300+delay*4,firstCardDuration + 3*delay);
         oneCardAnimation(card5Place,back2,4*150,-340,300+delay*5,firstCardDuration + 4*delay);
-
-
 
     }
 
@@ -99,7 +93,6 @@ public class CardgameController implements Initializable {
         PauseTransition pauseTransition = new PauseTransition();
         pauseTransition.setDuration(Duration.millis(600));
 
-
         //sequenced animation
         SequentialTransition seqTransition;
         if(!firstRound){
@@ -113,10 +106,9 @@ public class CardgameController implements Initializable {
 
         }
         seqTransition.play();
-        if(frontCard.hashCode() == card5Place.hashCode()){
-            seqTransition.setOnFinished((finish) -> {
-                checkHandButton.setDisable(false);
-            });
+
+        if(frontCard.equals(card5Place)){
+            seqTransition.setOnFinished(finish -> checkHandButton.setDisable(false));
         }
 
     }
@@ -130,7 +122,6 @@ public class CardgameController implements Initializable {
         checkOneCardAnimation(card3Place,back4);
         checkOneCardAnimation(card4Place,back3);
         checkOneCardAnimation(card5Place,back2);
-
         firstRound = false;
     }
 
@@ -168,14 +159,12 @@ public class CardgameController implements Initializable {
         }
         seqTransition.play();
 
-        seqTransition.setOnFinished((finish) -> {
-            dealHandButton.setDisable(false);
-        });
+        seqTransition.setOnFinished(finish -> dealHandButton.setDisable(false));
     }
 
     private void setCardPlaces() throws FileNotFoundException{
         deckOfCards = new DeckOfCards();
-        List<PlayingCard> cards = deckOfCards.dealHand(5).stream().collect(Collectors.toList());
+        List<PlayingCard> cards = new ArrayList<>(deckOfCards.dealHand(5));
 
         card1Place.setImage(getImageFromCard(cards.get(0)));
         card2Place.setImage(getImageFromCard(cards.get(1)));
