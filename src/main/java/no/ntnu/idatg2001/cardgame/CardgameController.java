@@ -113,9 +113,12 @@ public class CardgameController implements Initializable {
 
         }
         seqTransition.play();
-        seqTransition.setOnFinished((finish) -> {
-            checkHandButton.setDisable(false);
-        });
+        if(frontCard.hashCode() == card5Place.hashCode()){
+            seqTransition.setOnFinished((finish) -> {
+                checkHandButton.setDisable(false);
+            });
+        }
+
     }
 
     //check hand Event
