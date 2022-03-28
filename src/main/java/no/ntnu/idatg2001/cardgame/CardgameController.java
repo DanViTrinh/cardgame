@@ -209,6 +209,9 @@ public class CardgameController {
         List<PlayingCard> heartsFound = handOfCards.getAllHearts();
         StringBuilder text = new StringBuilder();
         heartsFound.forEach(h -> text.append(h.getAsString() +" "));
+        if(text.isEmpty()){
+            text.append("No hearts");
+        }
         cardsOfHeartsField.setText(text.toString());
     }
 
